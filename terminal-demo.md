@@ -1,5 +1,11 @@
 ## Initialize a new Mimic project and call it token-sweeper
 
+## Get Mimic CLI tool
+
+`yarn global add @mimicprotocol/cli` will install the CLI tool globally.
+
+`mimic` to show the tool
+
 `mimic init -d token-sweeper`
 
 <!-- Takes 49s; will speed up in post-->

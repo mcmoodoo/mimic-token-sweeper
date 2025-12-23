@@ -1,25 +1,24 @@
-import { BigInt, ERC20Token, log, TokenAmount, Transfer, USD } from '@mimicprotocol/lib-ts'
+import { BigInt, ERC20Token, environment, log, TokenAmount, Transfer, USD } from '@mimicprotocol/lib-ts'
 
 import { ERC20 } from './types/ERC20'
 import { inputs } from './types'
 
 export default function main(): void {
   const tokenContract = new ERC20(inputs.token, inputs.chainId)
-  const balanceResult = tokenContract.balanceOf(inputs.recipient)
-  if (balanceResult.isError) throw new Error(balanceResult.error)
-  const balance = balanceResult.value
 
   const token = ERC20Token.fromAddress(inputs.token, inputs.chainId)
-  const balanceInUsdResult = TokenAmount.fromBigInt(token, balance).toUsd()
-  if (balanceInUsdResult.isError) throw new Error(balanceInUsdResult.error)
-  const balanceInUsd = balanceInUsdResult.value
   const thresholdUsd = USD.fromStringDecimal(inputs.thresholdUsd)
-  log.info(`Balance in USD: ${balanceInUsd}`)
 
-  if (balanceInUsd.gt(thresholdUsd)) {
-    const amount = BigInt.fromStringDecimal(inputs.amount, token.decimals)
+  const sourceWallet = environment.getContext().user
+  const sourceWalletBalance = tokenContract.balanceOf(sourceWallet).value
+  const sourceWalletBalanceInUsdResult = TokenAmount.fromBigInt(token, sourceWalletBalance).toUsd()
+  if (sourceWalletBalanceInUsdResult.isError) throw new Error(sourceWalletBalanceInUsdResult.error)
+  const sourceWalletBalanceInUsd = sourceWalletBalanceInUsdResult.value
+  log.info(`Source wallet balance: ${sourceWalletBalance}`)
+  log.info(`Source wallet balance in USD: ${sourceWalletBalanceInUsd}`)
+
+  if (sourceWalletBalanceInUsd.gt(thresholdUsd)) {
     const maxFee = BigInt.fromStringDecimal(inputs.maxFee, token.decimals)
-    Transfer.create(token, amount, inputs.recipient, maxFee).send()
+    Transfer.create(token, sourceWalletBalance, inputs.recipient, maxFee).send()
   }
 }
-

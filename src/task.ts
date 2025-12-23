@@ -1,10 +1,25 @@
-import { BigInt, ERC20Token, Transfer } from '@mimicprotocol/lib-ts'
+import { BigInt, ERC20Token, log, TokenAmount, Transfer, USD } from '@mimicprotocol/lib-ts'
 
+import { ERC20 } from './types/ERC20'
 import { inputs } from './types'
 
 export default function main(): void {
+  const tokenContract = new ERC20(inputs.token, inputs.chainId)
+  const balanceResult = tokenContract.balanceOf(inputs.recipient)
+  if (balanceResult.isError) throw new Error(balanceResult.error)
+  const balance = balanceResult.value
+
   const token = ERC20Token.fromAddress(inputs.token, inputs.chainId)
-  const amount = BigInt.fromStringDecimal(inputs.amount, token.decimals)
-  const maxFee = BigInt.fromStringDecimal(inputs.maxFee, token.decimals)
-  Transfer.create(token, amount, inputs.recipient, maxFee).send()
+  const balanceInUsdResult = TokenAmount.fromBigInt(token, balance).toUsd()
+  if (balanceInUsdResult.isError) throw new Error(balanceInUsdResult.error)
+  const balanceInUsd = balanceInUsdResult.value
+  const thresholdUsd = USD.fromStringDecimal(inputs.thresholdUsd)
+  log.info(`Balance in USD: ${balanceInUsd}`)
+
+  if (balanceInUsd.gt(thresholdUsd)) {
+    const amount = BigInt.fromStringDecimal(inputs.amount, token.decimals)
+    const maxFee = BigInt.fromStringDecimal(inputs.maxFee, token.decimals)
+    Transfer.create(token, amount, inputs.recipient, maxFee).send()
+  }
 }
+

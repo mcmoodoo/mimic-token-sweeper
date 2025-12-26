@@ -4,24 +4,21 @@ import { ERC20 } from './types/ERC20'
 import { inputs } from './types'
 
 export default function main(): void {
-  const tokenContract = new ERC20(inputs.token, inputs.chainId)
-
   const token = ERC20Token.fromAddress(inputs.token, inputs.chainId)
-  const thresholdUsd = USD.fromStringDecimal(inputs.thresholdUsd)
+  const threshold = USD.fromStringDecimal(inputs.thresholdUsd)
+  const wallet = environment.getContext().user
+  const balance = new ERC20(inputs.token, inputs.chainId).balanceOf(wallet).value
 
-  const sourceWallet = environment.getContext().user
-  const sourceWalletBalance = tokenContract.balanceOf(sourceWallet).value
-  const sourceWalletBalanceInUsdResult = TokenAmount.fromBigInt(token, sourceWalletBalance).toUsd()
-  if (sourceWalletBalanceInUsdResult.isError) throw new Error(sourceWalletBalanceInUsdResult.error)
-  const sourceWalletBalanceInUsd = sourceWalletBalanceInUsdResult.value
-  log.info(`Source wallet balance: ${sourceWalletBalance}`)
-  log.info(`Source wallet balance in USD: ${sourceWalletBalanceInUsd}`)
+  const balanceUsd = TokenAmount.fromBigInt(token, balance).toUsd()
+  if (balanceUsd.isError) throw new Error(balanceUsd.error)
 
-  if (sourceWalletBalanceInUsd.gt(thresholdUsd)) {
-    const maxFee = TokenAmount.fromStringDecimal(DenominationToken.USD(), inputs.maxFee)
+  log.info(`Source wallet balance: ${balance}`)
+  log.info(`Source wallet balance in USD: ${balanceUsd.value}`)
+
+  if (balanceUsd.value.gt(threshold)) {
     TransferBuilder.forChain(inputs.chainId)
-      .addTransferFromBigInt(token, sourceWalletBalance, inputs.recipient)
-      .addMaxFee(maxFee)
+      .addTransferFromBigInt(token, balance, inputs.recipient)
+      .addMaxFee(TokenAmount.fromStringDecimal(DenominationToken.USD(), inputs.maxFee))
       .build()
       .send()
   }

@@ -1,4 +1,4 @@
-import { ERC20Token, environment, log, TokenAmount, BigInt, TransferBuilder, DenominationToken, Transfer, Address, USD } from '@mimicprotocol/lib-ts'
+import { ERC20Token, environment, log, TokenAmount, TransferBuilder, DenominationToken, USD } from '@mimicprotocol/lib-ts'
 
 import { ERC20 } from './types/ERC20'
 import { inputs } from './types'

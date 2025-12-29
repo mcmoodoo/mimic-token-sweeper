@@ -154,3 +154,11 @@ will produce:
 - then send USDC to that wallet
 - watch the wallet and wait for Mimic to transfer
 - show the balances and the task executed in the Mimic UI
+
+## Ending
+
+So, this is just one example of what you can do with Mimic. Beyond this, it supports use cases like automated DCA, token rebalancing, fee collection, refunds, and even chained workflows like bridging assets and investing into Aave. They’re shipping more all the time—follow them on X to stay in the loop.
+
+The code and relevant links are available in the description below.
+
+That's it for this one. Thanks for watching. Until next time.
